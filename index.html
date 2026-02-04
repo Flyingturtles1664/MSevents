@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MS Party & Events Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=DM+Serif+Display&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1c1b1f;
+        --muted: #5b5b67;
+        --accent: #ff7a59;
+        --accent-deep: #f0544f;
+        --sea: #5aa9e6;
+        --mint: #daf4ee;
+        --sun: #ffe7b3;
+        --card: #ffffff;
+        --stroke: rgba(28, 27, 31, 0.1);
+        --shadow: 0 18px 45px rgba(20, 18, 35, 0.12);
+        --radius: 22px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+        color: var(--ink);
+        background: #f6f3f1;
+        min-height: 100vh;
+      }
+
+      .backdrop {
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(circle at 10% 10%, rgba(255, 231, 179, 0.8), transparent 45%),
+          radial-gradient(circle at 85% 12%, rgba(218, 244, 238, 0.8), transparent 48%),
+          radial-gradient(circle at 80% 85%, rgba(90, 169, 230, 0.3), transparent 55%),
+          linear-gradient(120deg, #fff6ef, #f2f7ff 55%, #fffaf0);
+        z-index: -1;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: "DM Serif Display", "Times New Roman", serif;
+        margin: 0 0 0.6rem;
+        letter-spacing: 0.2px;
+      }
+
+      p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+
+      main {
+        padding: 0 6vw 4rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+        gap: 2.5rem;
+        padding: 4rem 6vw 2rem;
+        align-items: center;
+      }
+
+      .hero-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        font-size: 0.8rem;
+        color: var(--accent-deep);
+        font-weight: 600;
+      }
+
+      .subhead {
+        font-size: 1.1rem;
+        max-width: 34rem;
+      }
+
+      .hero-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border-radius: 999px;
+        border: 1px solid transparent;
+        padding: 0.75rem 1.6rem;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid rgba(240, 84, 79, 0.5);
+        outline-offset: 2px;
+      }
+
+      .primary {
+        background: linear-gradient(120deg, var(--accent), var(--accent-deep));
+        color: #fff;
+        box-shadow: 0 12px 20px rgba(240, 84, 79, 0.25);
+      }
+
+      .ghost {
+        background: transparent;
+        border-color: var(--stroke);
+      }
+
+      .link {
+        background: none;
+        padding: 0;
+        border: none;
+        color: var(--accent-deep);
+        font-weight: 600;
+      }
+
+      .link.danger {
+        color: #9c2f2f;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      .hero-card {
+        background: var(--card);
+        border-radius: var(--radius);
+        padding: 2rem;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+      }
+
+      .next-event {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .panel {
+        background: var(--card);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+      }
+
+      .tabs {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .tab {
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 999px;
+        border: 1px solid transparent;
+        padding: 0.55rem 1.3rem;
+        font-weight: 600;
+      }
+
+      .tab.active {
+        border-color: rgba(240, 84, 79, 0.4);
+        background: #fff5f1;
+        color: var(--accent-deep);
+      }
+
+      .tab-editor {
+        display: none;
+      }
+
+      .view {
+        display: none;
+        animation: fadeIn 0.4s ease;
+      }
+
+      .view.active {
+        display: block;
+      }
+
+      .section-head {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .event-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 1.2rem;
+        border: 1px solid rgba(28, 27, 31, 0.08);
+        display: grid;
+        gap: 0.65rem;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .event-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 40px rgba(20, 18, 35, 0.16);
+      }
+
+      .event-card img {
+        width: 100%;
+        border-radius: 14px;
+        height: 170px;
+        object-fit: cover;
+      }
+
+      .event-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .event-pill {
+        background: var(--mint);
+        color: #1c4f47;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        font-weight: 600;
+      }
+
+      .event-title {
+        font-weight: 700;
+        font-size: 1.05rem;
+        color: var(--ink);
+      }
+
+      .album-link {
+        font-weight: 600;
+        color: var(--accent-deep);
+        text-decoration: none;
+      }
+
+      .album-link:hover {
+        text-decoration: underline;
+      }
+
+      .rsvp-link {
+        font-weight: 700;
+        color: #1f5f8f;
+        text-decoration: none;
+      }
+
+      .rsvp-link:hover {
+        text-decoration: underline;
+      }
+
+      .manage-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 1.8rem;
+      }
+
+      .form {
+        display: grid;
+        gap: 1rem;
+      }
+
+      label {
+        display: grid;
+        gap: 0.4rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      input,
+      textarea {
+        border-radius: 12px;
+        border: 1px solid rgba(28, 27, 31, 0.2);
+        padding: 0.6rem 0.8rem;
+        background: #fff;
+      }
+
+      textarea {
+        resize: vertical;
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+      }
+
+      .form-foot {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .file-btn {
+        position: relative;
+        overflow: hidden;
+        font-weight: 600;
+        color: var(--accent-deep);
+        cursor: pointer;
+      }
+
+      .file-btn input {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+      }
+
+      .manage-list {
+        display: grid;
+        gap: 0.8rem;
+      }
+
+      .manage-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 1rem;
+        padding: 0.8rem 1rem;
+        border-radius: 14px;
+        border: 1px solid rgba(28, 27, 31, 0.1);
+        background: #fff;
+      }
+
+      .manage-row h4 {
+        margin: 0 0 0.3rem;
+      }
+
+      .manage-actions {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
+
+      .empty {
+        padding: 1rem;
+        border-radius: 14px;
+        border: 1px dashed rgba(28, 27, 31, 0.2);
+        color: var(--muted);
+      }
+
+      .auth-panel {
+        display: grid;
+        gap: 0.8rem;
+        background: #fff8f2;
+        border: 1px solid rgba(240, 84, 79, 0.2);
+      }
+
+      .auth-form {
+        display: grid;
+        gap: 0.8rem;
+      }
+
+      .auth-status {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      .locked {
+        pointer-events: none;
+        opacity: 0.45;
+        filter: grayscale(0.2);
+      }
+
+      footer {
+        padding: 2rem 6vw 3rem;
+        text-align: center;
+        display: grid;
+        gap: 0.8rem;
+        justify-items: center;
+      }
+
+      .credit {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .editor-link {
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.45;
+      }
+
+      .editor-link:hover,
+      .editor-link:focus-visible {
+        opacity: 0.85;
+      }
+
+      @media (max-width: 960px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+
+        .manage-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 600px) {
+        main {
+          padding: 0 6vw 3rem;
+        }
+
+        .hero {
+          padding: 3rem 6vw 1.5rem;
+        }
+
+        .hero-actions,
+        .tabs,
+        .form-foot {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <header class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">MS Party & Events</p>
+        <h1>A warm welcome for MS event attendees.</h1>
+        <p class="subhead">
+          Find upcoming gatherings, helpful details, and photo memories from past events — all in
+          one easy place.
+        </p>
+        <div class="hero-actions">
+          <button class="primary" data-jump="upcoming">View upcoming</button>
+          <button class="ghost" data-jump="past">View past photos</button>
+        </div>
+      </div>
+      <div class="hero-card">
+        <h2>Next up</h2>
+        <div id="nextEvent" class="next-event"></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel tabs">
+        <button class="tab active" data-view="upcoming">Upcoming</button>
+        <button class="tab" data-view="past">Past & Photos</button>
+        <button class="tab tab-editor" data-view="manage">Editor</button>
+      </section>
+
+      <section class="view" data-view="upcoming">
+        <div class="section-head">
+          <h2>Upcoming events</h2>
+          <p>See what is coming up next and get the details you need.</p>
+        </div>
+        <div id="upcomingList" class="card-grid"></div>
+      </section>
+
+      <section class="view" data-view="past">
+        <div class="section-head">
+          <h2>Photo memories from past events</h2>
+          <p>Relive the moments and see highlights from previous gatherings.</p>
+        </div>
+        <div id="pastList" class="card-grid"></div>
+      </section>
+
+      <section class="view" data-view="manage">
+        <div class="section-head">
+          <h2>Editor tools</h2>
+          <p>Editors can add or update events here. Community members can explore events above.</p>
+        </div>
+        <div class="manage-grid">
+          <div id="authGate" class="panel auth-panel">
+            <h3>Editor access</h3>
+            <p>Enter the editor password to unlock changes.</p>
+            <form id="authForm" class="auth-form">
+              <label>
+                Password
+                <input type="password" id="authPassword" placeholder="Enter password" required />
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="primary">Unlock editing</button>
+                <button type="button" class="ghost" id="lockBtn">Lock</button>
+              </div>
+              <p id="authStatus" class="auth-status">Editing is locked.</p>
+            </form>
+          </div>
+          <form id="eventForm" class="panel form">
+            <input type="hidden" id="eventId" />
+            <label>
+              Event title
+              <input type="text" id="title" placeholder="MS community brunch" required />
+            </label>
+            <label>
+              Date
+              <input type="date" id="date" required />
+            </label>
+            <label>
+              Time
+              <input type="time" id="time" />
+            </label>
+            <label>
+              Location / contact
+              <input type="text" id="location" placeholder="Community Center, Alex 555-1234" />
+            </label>
+            <label>
+              Description
+              <textarea id="description" rows="4" placeholder="Short details, accessibility notes, or agenda."></textarea>
+            </label>
+            <label>
+              Photo URL (optional, best for past events)
+              <input type="url" id="image" placeholder="https://" />
+            </label>
+            <label>
+              Photo album link (optional)
+              <input type="url" id="album" placeholder="https://photos.google.com/" />
+            </label>
+            <label>
+              RSVP link (optional)
+              <input type="url" id="rsvp" placeholder="https://" />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="primary" id="saveBtn">Save event</button>
+              <button type="button" class="ghost" id="resetBtn">Clear</button>
+            </div>
+            <div class="form-foot">
+              <button type="button" class="link" id="exportBtn">Export events</button>
+              <label class="file-btn">
+                Import events
+                <input type="file" id="importInput" accept="application/json" />
+              </label>
+              <button type="button" class="link danger" id="seedBtn">Restore sample data</button>
+            </div>
+          </form>
+
+          <div class="panel">
+            <h3>All events</h3>
+            <div id="manageList" class="manage-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Made for attendees to find info and relive memories.</p>
+      <p class="credit">Site credit: Charles Bonnefoy</p>
+      <button class="link editor-link" id="editorAccess" aria-label="Editor access">Editor</button>
+    </footer>
+
+    <script>
+      const storageKey = "msEvents";
+
+      const seedEvents = [
+        {
+          id: "evt-1",
+          title: "MS Community Brunch",
+          date: "2026-03-08",
+          time: "11:00",
+          location: "Riverfront Hall, Jamie 555-0210",
+          description: "Casual brunch with comfy seating and a quiet corner.",
+          image:
+            "https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?auto=format&fit=crop&w=1000&q=80",
+          album: "https://photos.google.com/",
+          rsvp: "https://example.com/rsvp-brunch",
+        },
+        {
+          id: "evt-2",
+          title: "Art & Calm Night",
+          date: "2026-02-22",
+          time: "18:30",
+          location: "Studio Loft, Ada 555-0199",
+          description: "Gentle art activities with soft music and tea.",
+          image:
+            "https://images.unsplash.com/photo-1526481280695-3c687fd643ed?auto=format&fit=crop&w=1000&q=80",
+          album: "https://photos.google.com/",
+          rsvp: "https://example.com/rsvp-art-night",
+        },
+        {
+          id: "evt-3",
+          title: "January Chill & Share",
+          date: "2026-01-12",
+          time: "15:00",
+          location: "Community Center Room B",
+          description: "A relaxed check-in with warm drinks and open conversation.",
+          image:
+            "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=80",
+          album: "https://photos.google.com/",
+          rsvp: "https://example.com/rsvp-chill-share",
+        },
+      ];
+
+      const tabs = document.querySelectorAll(".tab");
+      const views = document.querySelectorAll(".view");
+      const upcomingList = document.getElementById("upcomingList");
+      const pastList = document.getElementById("pastList");
+      const manageList = document.getElementById("manageList");
+      const nextEvent = document.getElementById("nextEvent");
+
+      const eventForm = document.getElementById("eventForm");
+      const eventId = document.getElementById("eventId");
+      const titleInput = document.getElementById("title");
+      const dateInput = document.getElementById("date");
+      const timeInput = document.getElementById("time");
+      const locationInput = document.getElementById("location");
+      const descriptionInput = document.getElementById("description");
+      const imageInput = document.getElementById("image");
+      const albumInput = document.getElementById("album");
+      const rsvpInput = document.getElementById("rsvp");
+      const resetBtn = document.getElementById("resetBtn");
+      const exportBtn = document.getElementById("exportBtn");
+      const importInput = document.getElementById("importInput");
+      const seedBtn = document.getElementById("seedBtn");
+      const authForm = document.getElementById("authForm");
+      const authPassword = document.getElementById("authPassword");
+      const authStatus = document.getElementById("authStatus");
+      const lockBtn = document.getElementById("lockBtn");
+      const editorAccess = document.getElementById("editorAccess");
+      const editorTab = document.querySelector(".tab-editor");
+
+      const authKey = "msEventsAuth";
+      const editorPassword = "kuMtim-3zimzy-zifreg";
+
+      const jumpButtons = document.querySelectorAll("[data-jump]");
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const createId = () =>
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `evt-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+      const parseDate = (value) => new Date(`${value}T00:00:00`);
+
+      const isPastEvent = (event) => parseDate(event.date) < today;
+
+      const loadEvents = () => {
+        const saved = localStorage.getItem(storageKey);
+        if (!saved) {
+          localStorage.setItem(storageKey, JSON.stringify(seedEvents));
+          return [...seedEvents];
+        }
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            return parsed;
+          }
+        } catch (error) {
+          console.warn("Invalid events in storage, resetting.");
+        }
+        localStorage.setItem(storageKey, JSON.stringify(seedEvents));
+        return [...seedEvents];
+      };
+
+      const saveEvents = (events) => {
+        localStorage.setItem(storageKey, JSON.stringify(events));
+      };
+
+      let events = loadEvents();
+      let isUnlocked = localStorage.getItem(authKey) === "unlocked";
+
+      const formatDate = (dateString) => {
+        const date = new Date(`${dateString}T00:00:00`);
+        return date.toLocaleDateString(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+      };
+
+      const formatTime = (timeString) => {
+        if (!timeString) return "";
+        const [hour, minute] = timeString.split(":");
+        const date = new Date();
+        date.setHours(parseInt(hour, 10), parseInt(minute, 10));
+        return date.toLocaleTimeString(undefined, {
+          hour: "numeric",
+          minute: "2-digit",
+        });
+      };
+
+      const setActiveView = (viewName) => {
+        tabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.view === viewName));
+        views.forEach((view) => view.classList.toggle("active", view.dataset.view === viewName));
+      };
+
+      const renderEventCard = (event, { showImage }) => {
+        const card = document.createElement("article");
+        card.className = "event-card";
+
+        if (showImage && event.image) {
+          const img = document.createElement("img");
+          img.src = event.image;
+          img.alt = `${event.title} photo`;
+          card.appendChild(img);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "event-meta";
+        const pill = document.createElement("span");
+        pill.className = "event-pill";
+        pill.textContent = formatDate(event.date);
+        meta.appendChild(pill);
+
+        const timeText = formatTime(event.time);
+        if (timeText) {
+          const time = document.createElement("span");
+          time.textContent = timeText;
+          meta.appendChild(time);
+        }
+
+        if (event.location) {
+          const location = document.createElement("span");
+          location.textContent = event.location;
+          meta.appendChild(location);
+        }
+
+        const title = document.createElement("div");
+        title.className = "event-title";
+        title.textContent = event.title;
+
+        const description = document.createElement("p");
+        description.textContent = event.description || "";
+
+        card.appendChild(meta);
+        card.appendChild(title);
+        if (event.description) {
+          card.appendChild(description);
+        }
+
+        if (event.album) {
+          const album = document.createElement("a");
+          album.className = "album-link";
+          album.href = event.album;
+          album.target = "_blank";
+          album.rel = "noreferrer";
+          album.textContent = "Open photo album";
+          card.appendChild(album);
+        }
+
+        if (event.rsvp) {
+          const rsvp = document.createElement("a");
+          rsvp.className = "rsvp-link";
+          rsvp.href = event.rsvp;
+          rsvp.target = "_blank";
+          rsvp.rel = "noreferrer";
+          rsvp.textContent = "RSVP";
+          card.appendChild(rsvp);
+        }
+
+        return card;
+      };
+
+      const renderNextEvent = (upcoming) => {
+        nextEvent.innerHTML = "";
+        if (!upcoming.length) {
+          nextEvent.innerHTML = '<p class="empty">No upcoming events yet.</p>';
+          return;
+        }
+        const first = upcoming[0];
+        const card = renderEventCard(first, { showImage: true });
+        nextEvent.appendChild(card);
+      };
+
+      const renderLists = () => {
+        const upcoming = events
+          .filter((event) => !isPastEvent(event))
+          .sort((a, b) => parseDate(a.date) - parseDate(b.date));
+        const past = events
+          .filter((event) => isPastEvent(event))
+          .sort((a, b) => parseDate(b.date) - parseDate(a.date));
+
+        upcomingList.innerHTML = "";
+        pastList.innerHTML = "";
+
+        if (!upcoming.length) {
+          upcomingList.innerHTML =
+            '<div class="empty">No upcoming events yet. Editors can add one using Editor access.</div>';
+        } else {
+          upcoming.forEach((event) => upcomingList.appendChild(renderEventCard(event, { showImage: false })));
+        }
+
+        if (!past.length) {
+          pastList.innerHTML = '<div class="empty">No past events yet. Add a photo when one is done.</div>';
+        } else {
+          past.forEach((event) => pastList.appendChild(renderEventCard(event, { showImage: true })));
+        }
+
+        renderNextEvent(upcoming);
+      };
+
+      const renderManageList = () => {
+        manageList.innerHTML = "";
+        if (!events.length) {
+          manageList.innerHTML = '<div class="empty">No events yet.</div>';
+          return;
+        }
+
+        events
+          .slice()
+          .sort((a, b) => parseDate(b.date) - parseDate(a.date))
+          .forEach((event) => {
+            const row = document.createElement("div");
+            row.className = "manage-row";
+
+            const info = document.createElement("div");
+            const title = document.createElement("h4");
+            title.textContent = event.title;
+            const meta = document.createElement("p");
+            meta.textContent = `${formatDate(event.date)}${event.time ? ` · ${formatTime(event.time)}` : ""}`;
+            info.appendChild(title);
+            info.appendChild(meta);
+
+            const actions = document.createElement("div");
+            actions.className = "manage-actions";
+            const editBtn = document.createElement("button");
+            editBtn.className = "ghost";
+            editBtn.type = "button";
+            editBtn.textContent = "Edit";
+            editBtn.addEventListener("click", () => fillForm(event));
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "ghost";
+            deleteBtn.type = "button";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.addEventListener("click", () => deleteEvent(event.id));
+
+            actions.appendChild(editBtn);
+            actions.appendChild(deleteBtn);
+
+            row.appendChild(info);
+            row.appendChild(actions);
+            manageList.appendChild(row);
+          });
+      };
+
+      const fillForm = (event) => {
+        eventId.value = event.id;
+        titleInput.value = event.title;
+        dateInput.value = event.date;
+        timeInput.value = event.time || "";
+        locationInput.value = event.location || "";
+        descriptionInput.value = event.description || "";
+        imageInput.value = event.image || "";
+        albumInput.value = event.album || "";
+        rsvpInput.value = event.rsvp || "";
+        setActiveView("manage");
+        eventForm.scrollIntoView({ behavior: "smooth" });
+      };
+
+      const resetForm = () => {
+        eventId.value = "";
+        eventForm.reset();
+      };
+
+      const setAuthState = (state) => {
+        isUnlocked = state;
+        if (isUnlocked) {
+          localStorage.setItem(authKey, "unlocked");
+          authStatus.textContent = "Editing is unlocked on this device.";
+        } else {
+          localStorage.removeItem(authKey);
+          authStatus.textContent = "Editing is locked.";
+        }
+
+        eventForm.classList.toggle("locked", !isUnlocked);
+        manageList.classList.toggle("locked", !isUnlocked);
+        exportBtn.disabled = !isUnlocked;
+        seedBtn.disabled = !isUnlocked;
+        authPassword.value = "";
+        if (editorTab) {
+          editorTab.style.display = isUnlocked ? "inline-flex" : "none";
+        }
+      };
+
+      const deleteEvent = (id) => {
+        if (!isUnlocked) return;
+        events = events.filter((event) => event.id !== id);
+        saveEvents(events);
+        renderAll();
+      };
+
+      const handleSubmit = (event) => {
+        event.preventDefault();
+        if (!isUnlocked) return;
+
+        const updated = {
+          id: eventId.value || createId(),
+          title: titleInput.value.trim(),
+          date: dateInput.value,
+          time: timeInput.value,
+          location: locationInput.value.trim(),
+          description: descriptionInput.value.trim(),
+          image: imageInput.value.trim(),
+          album: albumInput.value.trim(),
+          rsvp: rsvpInput.value.trim(),
+        };
+
+        if (!updated.title || !updated.date) return;
+
+        if (eventId.value) {
+          events = events.map((item) => (item.id === updated.id ? updated : item));
+        } else {
+          events.push(updated);
+        }
+
+        saveEvents(events);
+        resetForm();
+        renderAll();
+      };
+
+      const exportEvents = () => {
+        if (!isUnlocked) return;
+        const blob = new Blob([JSON.stringify(events, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "ms-events.json";
+        link.click();
+        URL.revokeObjectURL(url);
+      };
+
+      const importEvents = (file) => {
+        if (!isUnlocked) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed)) throw new Error("Invalid file");
+            events = parsed.filter((item) => item && item.title && item.date);
+            saveEvents(events);
+            renderAll();
+          } catch (error) {
+            alert("That file could not be imported. Please choose a valid JSON export.");
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      const restoreSeed = () => {
+        if (!isUnlocked) return;
+        const ok = confirm("Restore the sample events? This will replace your current list.");
+        if (!ok) return;
+        events = [...seedEvents];
+        saveEvents(events);
+        renderAll();
+      };
+
+      const renderAll = () => {
+        renderLists();
+        renderManageList();
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => setActiveView(tab.dataset.view));
+      });
+
+      jumpButtons.forEach((button) => {
+        button.addEventListener("click", () => setActiveView(button.dataset.jump));
+      });
+
+      if (editorAccess) {
+        editorAccess.addEventListener("click", () => {
+          setActiveView("manage");
+          authPassword.focus();
+        });
+      }
+
+      eventForm.addEventListener("submit", handleSubmit);
+      resetBtn.addEventListener("click", resetForm);
+      exportBtn.addEventListener("click", exportEvents);
+      seedBtn.addEventListener("click", restoreSeed);
+      importInput.addEventListener("change", (event) => {
+        if (event.target.files?.length) {
+          importEvents(event.target.files[0]);
+          importInput.value = "";
+        }
+      });
+
+      authForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const value = authPassword.value.trim();
+        if (value === editorPassword) {
+          setAuthState(true);
+        } else {
+          authStatus.textContent = "Incorrect password. Editing is still locked.";
+          authPassword.value = "";
+        }
+      });
+
+      lockBtn.addEventListener("click", () => setAuthState(false));
+
+      setActiveView("upcoming");
+      setAuthState(isUnlocked);
+      renderAll();
+    </script>
+  </body>
+</html>
